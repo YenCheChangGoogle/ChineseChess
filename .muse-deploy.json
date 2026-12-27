@@ -1,0 +1,1 @@
+{"project":"ChineseChess.git","version":"2026.12.27-ai-stronger","mode":"patch","deployedAt":"2026-12-27T12:36:48.841606800","sha256":"640521301cd62871a6dd85148bee7d69bebf80d5feb14b26ccb7554907e8117e","testReport":"AI: check/flying-general legality, mate terminal score, revised piece values, MVV-LVA ordering, hard depth 5.","agentVersion":"1.1.3"}

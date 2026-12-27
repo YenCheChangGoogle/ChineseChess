@@ -10,7 +10,8 @@ public class Move {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length = 8)
+    // 不指定 length：既有 DB 的 room_id 是 varchar(255)，寫 length=8 會讓 Hibernate
+    // 每次啟動嘗試縮欄位，被 moves 外鍵擋下而報 incompatible。房號 8 碼由程式產生端保證。
     private String roomId;
     private String username;
     private int startRow;

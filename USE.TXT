@@ -59,15 +59,15 @@
 
 ### 3.1 環境準備
 - **JDK**: 17
-- **MySQL**: 需建立名為 `openclaw_db` 的資料庫 (預設 root / 1234)。
+- **MySQL**: 需建立名為 `ChineseChess` 的資料庫 (預設 root / 1234)。
 - **Redis**: 本地運行於連接埠 6379 (預設密碼 `polk098`)。
 
 ### 3.2 啟動指令
 ```bash
-cd C:\Users\張晏哲\.openclaw\workspace\ChineseChess
+cd D:\GIT\github\ChineseChess.git
 mvn spring-boot:run
 ```
-- **伺服器地址**: `http://localhost:8088`
+- **伺服器地址**: `http://localhost:8089`
 
 ### 3.3 頁面導覽
 - **首頁**: `/` (index.html) - 登入與註冊。
@@ -78,4 +78,4 @@ mvn spring-boot:run
 ---
 
 ## 🏁 總結流程
-啟動 MySQL/Redis $\rightarrow$ 執行 `mvn spring-boot:run` $\rightarrow$ 訪問 `localhost:8088` $\rightarrow$ 使用測試帳號登入 $\rightarrow$ 進入 Lobby 建立房間 $\rightarrow$ 開始對弈。
+啟動 MySQL/Redis $\rightarrow$ 執行 `mvn spring-boot:run` $\rightarrow$ 訪問 `localhost:8089` $\rightarrow$ 使用測試帳號登入 $\rightarrow$ 進入 Lobby 建立房間 $\rightarrow$ 開始對弈。

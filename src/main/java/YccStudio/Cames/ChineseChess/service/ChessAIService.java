@@ -28,12 +28,12 @@ public class ChessAIService {
      */
     private static final Map<Integer, Integer> PIECE_VALUES = Map.of(
         1, 1200,  // 車 (Rook): 強力遠程進攻
-        2, 400,   // 馬 (Horse): 靈活跳躍
-        3, 20,    // 相 (Elephant): 防禦核心
-        4, 20,    // 仕 (Advisor): 將帥守衛
+        2, 540,   // 馬 (Horse): 靈活跳躍
+        3, 240,   // 相 (Elephant): 防禦核心
+        4, 240,   // 仕 (Advisor): 將帥守衛
         5, 20000, // 將/帥 (General): 遊戲核心，失去即失敗
-        6, 450,   // 炮 (Cannon): 特殊跳躍攻擊
-        7, 15     // 兵/卒 (Soldier): 基礎單位
+        6, 600,   // 炮 (Cannon): 特殊跳躍攻擊
+        7, 60     // 兵/卒 (Soldier): 基礎單位
     );
 
     // 位置價值表：針對特定棋子在特定位置的權重加成
@@ -68,6 +68,7 @@ public class ChessAIService {
         
         // 3. 找出所有 AI 目前可以走的所有合法步驟
         List<Move> legalMoves = getAllLegalMoves(board, aiColor);
+        sortMoves(board, legalMoves);
         if (legalMoves.isEmpty()) return null;
 
         Move bestMove = null;
@@ -104,7 +105,7 @@ public class ChessAIService {
     private int getDepthByDifficulty(String difficulty) {
         return switch (difficulty.toLowerCase()) {
             case "easy" -> 2;   // 搜尋 2 層，反應較慢，易被擊敗
-            case "hard" -> 4;   // 搜尋 4 層，能預見較遠的陷阱
+            case "hard" -> 5;   // 搜尋 5 層，配合走法排序與剪枝
             default -> 3;       // 普通難度
         };
     }
@@ -127,9 +128,10 @@ public class ChessAIService {
 
         int turnColor = isMaximizing ? 1 : -1;
         List<Move> moves = getAllLegalMoves(board, turnColor);
+        sortMoves(board, moves);
         
         // 如果一方無路可走，直接評分並加權
-        if (moves.isEmpty()) return evaluateBoard(board) * 10;
+        if (moves.isEmpty()) return isMaximizing ? -1_000_000 - depth : 1_000_000 + depth; // 無合法走法（將死/困斃）判負，越晚輸越好
 
         if (isMaximizing) {
             // 紅方輪到：嘗試最大化分值 (Maximize)
@@ -176,7 +178,7 @@ public class ChessAIService {
                 // 兵卒過河特殊加分：越過河界後戰鬥力大幅提升
                 if (absPiece == 7) {
                     if ((piece > 0 && r <= 4) || (piece < 0 && r >= 5)) {
-                        value = 30;
+                        value = 120;
                     }
                 }
 
@@ -204,7 +206,11 @@ public class ChessAIService {
                     for (int tr = 0; tr < 10; tr++) {
                         for (int tc = 0; tc < 9; tc++) {
                             if (isValidMoveSimulated(board, r, c, tr, tc, playerColor)) {
-                                moves.add(new Move(r, c, tr, tc));
+                                Move m = new Move(r, c, tr, tc);
+                                int[][] next = cloneBoard(board);
+                                applyMove(next, m);
+                                // 送將（含將帥照面）不合法
+                                if (!isGeneralAttacked(next, playerColor)) moves.add(m);
                             }
                         }
                     }
@@ -276,6 +282,37 @@ public class ChessAIService {
                 break;
         }
         return legal;
+    }
+
+
+    /** 走法排序：吃子優先（MVV-LVA），讓 Alpha-Beta 剪枝更有效。 */
+    private void sortMoves(int[][] board, List<Move> moves) {
+        moves.sort((a, b) -> Integer.compare(moveScore(board, b), moveScore(board, a)));
+    }
+    private int moveScore(int[][] board, Move m) {
+        int target = Math.abs(board[m.endRow()][m.endCol()]);
+        if (target == 0) return 0;
+        int attacker = Math.abs(board[m.startRow()][m.startCol()]);
+        return PIECE_VALUES.getOrDefault(target, 0) * 10 - PIECE_VALUES.getOrDefault(attacker, 0) / 10;
+    }
+
+    /** 該顏色將帥是否正被攻擊（含將帥照面）。 */
+    private boolean isGeneralAttacked(int[][] board, int color) {
+        int gr = -1, gc = -1;
+        for (int r = 0; r < 10; r++) for (int c = 0; c < 9; c++)
+            if (board[r][c] == color * 5) { gr = r; gc = c; }
+        if (gr < 0) return true; // 將帥已失
+        int enemy = -color;
+        for (int r = 0; r < 10; r++) for (int c = 0; c < 9; c++) {
+            int p = board[r][c];
+            if (p == 0 || (enemy == 1 ? p < 0 : p > 0)) continue;
+            if (Math.abs(p) == 5) { // 照面：同一直線且中間無子
+                if (c == gc && isPathClearSim(board, r, c, gr, gc)) return true;
+                continue;
+            }
+            if (isValidMoveSimulated(board, r, c, gr, gc, enemy)) return true;
+        }
+        return false;
     }
 
     /** 檢查兩點之間路徑是否完全清空 */

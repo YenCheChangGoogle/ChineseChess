@@ -12,7 +12,7 @@ public class ChineseChessApplication {
         SpringApplication.run(ChineseChessApplication.class, args);
         System.out.println("====================================================");
         System.out.println("🚀 線上中國象棋伺服器已成功啟動！");
-        System.out.println("🌐 訪問網址: http://localhost:8088/ChineseChess");
+        System.out.println("🌐 訪問網址: http://localhost:8089/ChineseChess");
         System.out.println("====================================================");
     }
 }
